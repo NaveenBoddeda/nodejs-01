@@ -1,39 +1,19 @@
 const express = require("express");
-const users = require("./MOCK_DATA.json");
 const app = express();
+const userRouter = require('./routes/user.js')
+const  connectMongoDb = require('./dbconnections')
+const {logReqRes} = require('./middlewares')
+
 
 const PORT = 3000;
-app.get("/users", (req, res) => {
-  const html = `
-    <ul>
-    ${users.map((user) => `<li>${user.first_name}</li>`).join("")}
-    </ul>
-    `;
-  res.send(html);
-});
-app.get("/api/users", (req, res) => {
-  return res.json(users);
-});
-app
-  .route("/api/users/:id")
-  .get((req, res) => {
-    const id = Number(req.params.id);
-    const results = users.find((item) => item.id === id);
-    return res.json(results);
-  })
-  .patch((req, res) => {
-    // Need to update the user with id
-    return res.json("Pending");
-  })
-  .delete((req, res) => {
-    // Need to delete the user with id
-    return res.json("Pending");
-  });
+//db connection
+connectMongoDb()
 
-app.post("/api/users",(req,res)=>{
-    // Need to add another user to the data
-    return res.send("penindg")
-})
+app.use(express.urlencoded({ extended: false })); // middle ware1
+app.use(logReqRes("log.txt")); // middle ware 2, these are access to request, response, and can call next middle ware using next(), if we don't call it api requests don't go ahead.
+
+app.use("/api/users",userRouter)
+
 
 app.listen(PORT, () => {
   console.log("server started running");
